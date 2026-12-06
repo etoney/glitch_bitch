@@ -1,6 +1,7 @@
 #pragma once
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
+#include "CDUpdate.h"
 
 class GlitchLookAndFeel : public juce::LookAndFeel_V4
 {
@@ -197,6 +198,8 @@ private:
 
     juce::Image background, logoImage;
     juce::Rectangle<int> screenWell, logoArea, badgeArea, crestArea, presetArea, stripeArea;
+    // "UPDATE" lamp on the Castle Danger plate, shown when the site lists a newer version
+    cdupdate::Badge updateBadge { "glitchwitch", JucePlugin_VersionString, "https://castledangermusic.com/project/glitch-witch/#download" };
     float flicker = 0.0f, inMeter = 0.0f, outMeter = 0.0f, logoGlitch = 0.0f;
     int logoSeed = 0;
 
