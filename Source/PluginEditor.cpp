@@ -1008,6 +1008,8 @@ GlitchWitchEditor::GlitchWitchEditor (GlitchWitchProcessor& p)
     }
 
     lastErrors = proc.captureErrors.load();
+    addChildComponent (updateBadge);
+    updateBadge.setFont (tex::stencil (13.0f));
     setSize (1180, 884);
     refreshTray();
     startTimerHz (30);
@@ -1063,6 +1065,7 @@ void GlitchWitchEditor::resized()
     logoArea   = { 292, 8, 336, 70 };
     badgeArea  = { 640, 14, 258, 88 };
     crestArea  = { 648, 20, 76, 76 };
+    updateBadge.setBounds (crestArea.getRight() + 6, badgeArea.getY() + 57, badgeArea.getRight() - crestArea.getRight() - 14, 18);   // over "WE MAKE MUSIC"
     presetArea = { 912, 14, W - 926, 88 };
     presetBox.setBounds (presetArea.getX(), 36, presetArea.getWidth(), 28);
     {
