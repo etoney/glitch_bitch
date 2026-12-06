@@ -1,6 +1,6 @@
 # Glitch Witch: Press. Hold. Destroy.
 
-A Castle Danger Music Company insert effect (VST3 / AU / Standalone, built with JUCE). Arm the effects you want, hit **THE BUTTON**, and everything armed fires at once. Every glitch is also captured as a WAV clip, with pre-roll and post-roll, in a tray you can drag straight onto a new track.
+A Castle Danger Music Company insert effect (VST3 / AU, built with JUCE). Arm the effects you want, hit **THE BUTTON**, and everything armed fires at once. Every glitch is also captured as a WAV clip, with pre-roll and post-roll, in a tray you can drag straight onto a new track.
 
 ![Glitch Witch](docs/glitch-bitch-interface.png)
 
@@ -36,8 +36,16 @@ Every engage, release and slice edge is crossfaded to avoid clicks. No latency.
 - Every clip carries a Broadcast WAV time reference, so DAWs that read BWF timestamps (for example REAPER's *Move to source preferred position*) can put it back where it was captured.
 - Capture runs off the audio thread: the audio thread writes into a 32-second lock-free ring, and a background thread streams the clip to disk.
 
+## Installer (Windows)
+CI builds an unsigned `GlitchWitch-v<version>-Windows-installer.exe` (Inno Setup, script in `installer/windows/`) on every
+push to `main`, installs and uninstalls it on the Windows runner to check it, and publishes it next to the zip on the
+`downloads-windows` branch. It puts `Glitch Witch.vst3` in `C:\Program Files\Common Files\VST3` (replacing an older copy there)
+and the guides in `C:\Program Files\Castle Danger Music Company\Guides`, with an uninstaller under Settings > Apps.
+It isn't code-signed, so SmartScreen asks for **More info > Run anyway** the first time.
+To build it yourself after a Release build on Windows: `pwsh installer/windows/build.ps1` (needs Inno Setup 6).
+
 ## Building
-Pushing to `main` builds macOS (VST3, AU, Standalone; universal) and Windows (VST3, Standalone) with GitHub Actions. Release zips are pushed to the `downloads-macos` and `downloads-windows` branches.
+Pushing to `main` builds macOS (VST3 and AU, universal) and Windows (VST3) with GitHub Actions. Release zips are pushed to the `downloads-macos` and `downloads-windows` branches.
 
 ```
 cmake -B build -DCMAKE_BUILD_TYPE=Release

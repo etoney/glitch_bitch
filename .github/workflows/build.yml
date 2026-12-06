@@ -3,6 +3,7 @@ name: Build Glitch Witch
 on:
   push:
     branches: [main]
+  pull_request:          # builds and test-installs, but publishes nothing (pushes below run on main only)
   workflow_dispatch:
 
 permissions:
@@ -33,7 +34,7 @@ jobs:
           EXE=$(find build -maxdepth 3 \( -name glitchwitch_render -o -name glitchwitch_render.exe \) -type f | head -1)
           mkdir -p test-out && "$EXE" test-out
       - name: Build
-        run: cmake --build build --config Release --target GlitchWitch_VST3 GlitchWitch_Standalone
+        run: cmake --build build --config Release --target GlitchWitch_VST3
       - name: Build AU (macOS)
         if: runner.os == 'macOS'
         run: cmake --build build --config Release --target GlitchWitch_AU
@@ -42,7 +43,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          for b in build/*_artefacts/Release/VST3/*.vst3 build/*_artefacts/Release/AU/*.component build/*_artefacts/Release/Standalone/*.app; do
+          for b in build/*_artefacts/Release/VST3/*.vst3 build/*_artefacts/Release/AU/*.component; do
             [ -e "$b" ] || continue
             n=$(basename "$b"); n="${n%.*}"
             bin="$b/Contents/MacOS/$n"
@@ -51,6 +52,16 @@ jobs:
             if [[ "$archs" != *arm64* || "$archs" != *x86_64* ]]; then echo "::error::$n is not universal ($archs)"; exit 1; fi
             codesign --force --deep -s - "$b"
           done
+      # Windows installer (unsigned Inno Setup .exe): VST3 to C:\Program Files\Common Files\VST3, guides to
+      # C:\Program Files\Castle Danger Music Company\Guides. Same idea as the macOS .pkg above.
+      - name: Build the installer .exe (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./installer/windows/build.ps1
+      - name: Test-install the .exe on this PC (and uninstall it)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./installer/windows/test-install.ps1
       - name: Package release zip (same layout as the site downloads)
         shell: bash
         run: |
@@ -59,20 +70,21 @@ jobs:
           PKG="GlitchWitch-${OS}"
           ZIP="GlitchWitch-v${VER}-${OS}.zip"
           R=build/GlitchWitch_artefacts/Release
-          mkdir -p "pkg/$PKG/VST3" "pkg/$PKG/Standalone"
+          mkdir -p "pkg/$PKG/VST3"
           cp readme.txt controls.txt LICENSE.txt THIRD-PARTY-NOTICES.txt "pkg/$PKG/"
           cp -R "$R/VST3/Glitch Witch.vst3" "pkg/$PKG/VST3/"
           if [ "$OS" = "macOS" ]; then
             mkdir -p "pkg/$PKG/AU" && cp -R "$R/AU/Glitch Witch.component" "pkg/$PKG/AU/"
-            cp -R "$R/Standalone/Glitch Witch.app" "pkg/$PKG/Standalone/"
             (cd pkg && ditto -c -k --sequesterRsrc --keepParent "$PKG" "../$ZIP")
           else
-            cp "$R/Standalone/Glitch Witch.exe" "pkg/$PKG/Standalone/"
             (cd pkg && 7z a -tzip -mx=9 "../$ZIP" "$PKG" > /dev/null)   # 7z writes forward-slash paths
           fi
           ls -la "$ZIP"
           BR="downloads-$(echo $OS | tr 'A-Z' 'a-z')"
-          mkdir -p /tmp/dl && cp "$ZIP" /tmp/dl/ && cd /tmp/dl && git init -q -b "$BR" && git add -A
+          mkdir -p /tmp/dl && cp "$ZIP" /tmp/dl/
+          if [ "$OS" = "Windows" ]; then cp "GlitchWitch-v${VER}-Windows-installer.exe" /tmp/dl/; fi   # the installer
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "not main: nothing published"; exit 0; }
+          cd /tmp/dl && git init -q -b "$BR" && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$ZIP for ${GITHUB_SHA}"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$BR"
       - uses: actions/upload-artifact@v4
@@ -85,4 +97,4 @@ jobs:
             THIRD-PARTY-NOTICES.txt
             build/GlitchWitch_artefacts/Release/VST3
             build/GlitchWitch_artefacts/Release/AU
-            build/GlitchWitch_artefacts/Release/Standalone
+            GlitchWitch-v*-Windows-installer.exe

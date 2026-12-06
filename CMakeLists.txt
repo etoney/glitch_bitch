@@ -24,7 +24,7 @@ juce_add_plugin(GlitchWitch
     BUNDLE_ID com.castledanger.glitchwitch
     PLUGIN_MANUFACTURER_CODE Cdgr
     PLUGIN_CODE Gwch
-    FORMATS VST3 AU Standalone
+    FORMATS VST3 AU
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
