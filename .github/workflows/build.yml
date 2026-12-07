@@ -16,6 +16,9 @@ jobs:
       matrix:
         os: [macos-15-intel, windows-latest]   # the Intel runner still builds universal arm64 + x86_64
     runs-on: ${{ matrix.os }}
+    env:   # only whether the Apple secrets exist, not the secrets themselves
+      HAVE_SIGNING: ${{ secrets.MACOS_CERT_APP_P12 != '' && secrets.MACOS_CERT_INSTALLER_P12 != '' }}
+      HAVE_NOTARY: ${{ secrets.NOTARY_KEY_P8 != '' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +55,27 @@ jobs:
             if [[ "$archs" != *arm64* || "$archs" != *x86_64* ]]; then echo "::error::$n is not universal ($archs)"; exit 1; fi
             codesign --force --deep -s - "$b"
           done
+      # Own macOS installer (.pkg). Glitch Witch ships on its own, not in the CDMC_master_system_installer.
+      - name: Sign with Developer ID (macOS, only when the Apple secrets are set)
+        if: runner.os == 'macOS' && env.HAVE_SIGNING == 'true'
+        env:
+          MACOS_CERT_APP_P12: ${{ secrets.MACOS_CERT_APP_P12 }}
+          MACOS_CERT_INSTALLER_P12: ${{ secrets.MACOS_CERT_INSTALLER_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: bash installer/mac/sign.sh
+      - name: Build the installer .pkg (macOS)
+        if: runner.os == 'macOS'
+        run: bash installer/mac/build.sh
+      - name: Notarize and staple the installer (macOS, only when the Apple secrets are set)
+        if: runner.os == 'macOS' && env.HAVE_SIGNING == 'true' && env.HAVE_NOTARY == 'true'
+        env:
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: bash installer/mac/notarize.sh
+      - name: Test-install the .pkg on this Mac
+        if: runner.os == 'macOS'
+        run: bash installer/mac/test-install.sh
       # Windows installer (unsigned Inno Setup .exe): VST3 to C:\Program Files\Common Files\VST3, guides to
       # C:\Program Files\Castle Danger Music Company\Guides. Same idea as the macOS .pkg above.
       - name: Build the installer .exe (Windows)
@@ -82,7 +106,7 @@ jobs:
           ls -la "$ZIP"
           BR="downloads-$(echo $OS | tr 'A-Z' 'a-z')"
           mkdir -p /tmp/dl && cp "$ZIP" /tmp/dl/
-          if [ "$OS" = "Windows" ]; then cp "GlitchWitch-v${VER}-Windows-installer.exe" /tmp/dl/; fi   # the installer
+          if [ "$OS" = "macOS" ]; then cp "GlitchWitch-v${VER}-macOS-installer.pkg" /tmp/dl/; else cp "GlitchWitch-v${VER}-Windows-installer.exe" /tmp/dl/; fi   # the installers
           [ "$GITHUB_REF" = refs/heads/main ] || { echo "not main: nothing published"; exit 0; }
           cd /tmp/dl && git init -q -b "$BR" && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "$ZIP for ${GITHUB_SHA}"
@@ -97,4 +121,5 @@ jobs:
             THIRD-PARTY-NOTICES.txt
             build/GlitchWitch_artefacts/Release/VST3
             build/GlitchWitch_artefacts/Release/AU
+            GlitchWitch-v*-macOS-installer.pkg
             GlitchWitch-v*-Windows-installer.exe
