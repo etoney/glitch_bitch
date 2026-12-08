@@ -68,7 +68,7 @@ THE BUTTON  (left)
           you can edit and play back.
         - Draw it: draw the "Glitch (The Button)" automation lane by hand.
         - Map it to a pad, key or footswitch: use your DAW's controller
-          mapping (in Fender Studio Pro: Control Link / "Learn").
+          mapping (often called "Learn" or "MIDI Learn").
       Every ARM switch is a parameter too, so you can change which effects
       fire from one glitch to the next.
 
@@ -184,7 +184,7 @@ A red CAPTURING tile shows while a clip is being recorded.
 
 
 -------------------------------------------------------------------------------
-BOUNCING GLITCHES TO A NEW TRACK  (Fender Studio Pro)
+BOUNCING GLITCHES TO A NEW TRACK
 -------------------------------------------------------------------------------
   1. Put Glitch Witch on the track. Arm your effects, set SNAP (1/4 is a
      good start) and set PRE and POST (1/4 each is a good start).
@@ -192,7 +192,7 @@ BOUNCING GLITCHES TO A NEW TRACK  (Fender Studio Pro)
      the button as automation first and let playback do the pressing.
   3. Each glitch lands in the tray, labelled with the bar and beat it
      starts on.
-  4. Make a new audio track. Turn Snap ON in Studio Pro.
+  4. Make a new audio track. Turn your DAW's snap-to-grid ON.
   5. Drag the clip from the tray onto the new track, at the bar and beat
      on its tile. With SNAP and PRE both on in Glitch Witch, the clip starts
      exactly on that grid line, so it snaps into place.
@@ -200,14 +200,12 @@ BOUNCING GLITCHES TO A NEW TRACK  (Fender Studio Pro)
      delete the button automation) and cut or fade out the original audio
      under the glitch. Use the PRE/POST overlap for crossfades.
 
-  Any other DAW works the same way: drag the clip to the bar on its tile.
-
   Extra for DAWs that read Broadcast WAV timestamps:
      Every clip also stores where it came from in the song (a Broadcast
-     WAV "time reference"). In REAPER, drop the clip anywhere and use
-     Item > "Move to source preferred position" to put it back exactly
-     where it was captured. Other DAWs call this "spot to original time"
-     or "move to origin".
+     WAV "time reference"). Drop the clip anywhere and use your DAW's
+     "spot to original time", "move to origin" or "move to source
+     preferred position" command to put it back exactly where it was
+     captured.
 
   Note: if snap is off, clips start wherever you pressed, so the tile
   shows an offset ("BAR 33 . 1 +2/16"). Line those up by ear, or use the
