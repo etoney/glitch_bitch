@@ -953,7 +953,7 @@ GlitchWitchEditor::GlitchWitchEditor (GlitchWitchProcessor& p)
                 showMessage ("Couldn't load preset", "That preset file is missing or damaged.");
         }
         else if (id >= 1 && id <= proc.getNumPrograms())
-            proc.setCurrentProgram (id - 1);
+            proc.loadProgram (id - 1);
     };
     addAndMakeVisible (presetBox);
     prevButton.onClick = [this] { stepPreset (-1); };
